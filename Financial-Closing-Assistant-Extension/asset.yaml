@@ -1,0 +1,22 @@
+apiVersion: asset.sap/v1
+kind: Asset
+
+metadata:
+  name: closing-escalation-rules-agent-extension
+  description: Extends the Financial Closing Assistant with company-specific escalation rules — Critical for posting errors above €100,000, Urgent for incomplete closing tasks with fewer than four hours remaining, and Flag for overdue tasks blocking downstream work. Delivers a prioritized advisory summary in strict read-only mode.
+  version: 1.0.0
+
+type: agent-extension
+
+sourceRoot: "."
+
+provides:
+  extensions:
+    - descriptorFile: extension.yaml
+      name: closing-escalation-rules-agent-extension
+
+requires:
+  - name: financial-closing-assistant
+    kind: agent
+    version: "1.0.0"
+    ordId: sap.agtcloass:agent:financial-closing-assistant:v1

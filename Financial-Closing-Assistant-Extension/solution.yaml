@@ -1,0 +1,10 @@
+apiVersion: solution.sap/v1
+kind: Solution
+
+metadata:
+  name: financial-closing-escalation-ca312
+  version: 1.0.0
+  description: Extends the Financial Closing Assistant with company-specific escalation rules (Critical, Urgent, Flag) for period-end close advisory summaries.
+
+assets:
+  - ref: ./assets/closing-escalation-rules-agent-extension/asset.yaml

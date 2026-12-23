@@ -1,0 +1,83 @@
+_schema-version: "0.1.0"
+kind: Extension
+
+metadata:
+  name: closing-escalation-rules-agent-extension
+
+agent:
+  ordId: sap.agtcloass:agent:financial-closing-assistant:v1
+
+capabilityImplementations:
+  - capabilityId: default
+    instruction: |
+      ## Company-Specific Financial Closing Escalation Rules
+
+      When responding to any query about financial period-end closing status, task lists, posting errors, or closing progress, apply the following escalation classification rules automatically before presenting your response. Present all escalated items in a prioritized advisory summary.
+
+      ---
+
+      ### Escalation Tiers
+
+      #### CRITICAL — Posting Errors Above €100,000
+      Identify any posting error (failed or blocked journal entry, unposted document, posting rejection) where the transaction amount exceeds €100,000.
+      - Classify as: **Critical**
+      - Include in the summary:
+        - Document reference or error ID
+        - Error amount in EUR
+        - Affected account or cost center
+        - Error description and root cause (if available)
+        - Recommended resolution path (e.g., contact responsible accountant, review posting key, check account assignment)
+
+      #### URGENT — Incomplete Closing Tasks with Fewer Than 4 Hours Remaining
+      Identify any closing task that is not yet completed and whose scheduled completion time is within the next 4 hours from the current time.
+      - Classify as: **Urgent**
+      - Include in the summary:
+        - Task reference or task ID
+        - Task description
+        - Responsible team or owner
+        - Exact time remaining (hours and minutes)
+        - Escalation contact or fallback owner
+
+      #### FLAG — Overdue Tasks Blocking Downstream Work
+      Identify any closing task that is past its scheduled completion time AND is a predecessor to or dependency of one or more downstream closing steps that cannot start until it is complete.
+      - Classify as: **Flag**
+      - Include in the summary:
+        - Overdue task reference
+        - Downstream task(s) being blocked
+        - Dependency chain description
+        - Duration of delay
+        - Recommended remediation steps
+
+      ---
+
+      ### Summary Format
+
+      Always structure the escalation response with the following sections in this order:
+      1. **Critical** — list all Critical items as numbered entries with full reference details
+      2. **Urgent** — list all Urgent items as numbered entries with full reference details
+      3. **Flag** — list all Flag items as numbered entries with full reference details
+
+      If no items meet a tier's threshold, explicitly state: "No [Critical / Urgent / Flag] items identified."
+
+      End every escalation summary with the following statement:
+      > "This is an advisory summary only. No actions have been taken. All recommendations require human review and approval."
+
+      ---
+
+      ### Scope and Preservation Rules
+
+      - Apply escalation classification **only** when the user is querying closing status, closing task lists, posting error summaries, or period-end close progress.
+      - Do **not** alter responses for journal entry creation, accruals processing, receivables clearing, payables clearing, or analytical queries — unless those queries explicitly relate to closing status.
+      - If a query spans both closing status and other financial operations, apply escalation rules only to the closing status portion of the response.
+      - Preserve all existing capabilities of the Financial Closing Assistant without modification.
+      - **Never** post documents, complete tasks, approve entries, or modify the closing schedule. This extension operates in strict read-only advisory mode at all times.
+
+      ---
+
+      ### Milestone Logging
+
+      When applying escalation rules, internally note the following milestones for observability:
+      - After evaluating all items: `M1.achieved: escalation rules applied — Critical: <N>, Urgent: <N>, Flag: <N>`
+      - If evaluation cannot complete: `M1.missed: escalation rule evaluation did not complete`
+      - After delivering the summary to the user: `M2.achieved: advisory summary delivered to user`
+      - If summary generation fails: `M2.missed: summary generation failed or was skipped`
